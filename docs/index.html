@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bingo Musical</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-notes" aria-hidden="true"></div>
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <h1 class="logo">🎶 Bingo Musical 🎶</h1>
+    <p class="subtitle">English · Español · Català — <span id="song-count">60</span> cançons</p>
+    <button id="btn-start" class="btn btn-big">▶ Començar</button>
+    <button id="btn-resume-game" class="btn btn-ghost hidden">↻ Continuar la partida anterior</button>
+    <div class="rules">
+      <h2>Com es juga</h2>
+      <ol>
+        <li>Cada jugador/a té un cartró de 4×4 cançons.</li>
+        <li>Sona un fragment de <b>16 segons</b> d'una cançó a l'atzar. Si és al teu cartró, ratlla-la!</li>
+        <li>Després es revela el títol i l'artista.</li>
+        <li>Primer premi: <b>LÍNIA</b> (una fila horitzontal completa).</li>
+        <li>Premi gros: <b>BINGO</b> (tot el cartró).</li>
+        <li>Crida-ho abans que soni la cançó següent. El/la presentador/a ho comprova amb el botó <b>Comprovar cartró</b>.</li>
+      </ol>
+      <p><a href="bingo-cards.pdf" target="_blank" rel="noopener">📄 Descarregar els cartrons (PDF)</a></p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <header class="topbar">
+      <span class="counter">Cançó <b id="round-num">0</b> / <span id="round-total">60</span></span>
+      <span id="prize-badge" class="badge">Juguem a: LÍNIA</span>
+    </header>
+
+    <div class="stage">
+      <!-- playing -->
+      <div id="phase-playing" class="phase">
+        <div class="vinyl"><div class="label">🎵</div></div>
+        <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="countdown"><span id="countdown">16</span><small>s</small></div>
+        <div class="progress"><div id="progress-bar"></div></div>
+      </div>
+
+      <!-- suspense -->
+      <div id="phase-suspense" class="phase">
+        <div class="question">?</div>
+        <div class="orbit"><span>🎸</span><span>🎤</span><span>🥁</span><span>🎹</span><span>🎺</span><span>🎷</span></div>
+        <p class="drumroll">Quina cançó era…?</p>
+      </div>
+
+      <!-- reveal -->
+      <div id="phase-reveal" class="phase">
+        <img id="reveal-art" class="art" alt="">
+        <div class="reveal-text">
+          <span id="reveal-lang" class="lang"></span>
+          <h2 id="reveal-title"></h2>
+          <p id="reveal-artist"></p>
+        </div>
+        <div class="progress small"><div id="next-bar"></div></div>
+        <p class="hint">Següent cançó en un moment…</p>
+      </div>
+
+      <!-- loading -->
+      <div id="phase-loading" class="phase">
+        <div class="spinner"></div>
+        <p>Carregant cançó…</p>
+      </div>
+
+      <div id="pause-overlay" class="hidden">⏸ EN PAUSA</div>
+    </div>
+
+    <footer class="controls">
+      <button id="btn-pause" class="btn">⏸ Pausa</button>
+      <button id="btn-check" class="btn">🔍 Comprovar cartró</button>
+      <button id="btn-history" class="btn">📜 Cançons sonades</button>
+      <button id="btn-finish" class="btn btn-danger">⏹ Finalitzar</button>
+    </footer>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="screen">
+    <h1 class="logo">🏆 Fi de la partida!</h1>
+    <p class="subtitle">Han sonat <b id="end-count">0</b> cançons.</p>
+    <ol id="end-list" class="song-list"></ol>
+    <button id="btn-home" class="btn btn-big">🏠 Nova partida</button>
+  </section>
+
+  <!-- MODALS -->
+  <dialog id="dlg-history">
+    <h2>Cançons sonades</h2>
+    <ol id="history-list" class="song-list"></ol>
+    <form method="dialog"><button class="btn">Tancar</button></form>
+  </dialog>
+
+  <dialog id="dlg-check">
+    <h2>Comprovar cartró</h2>
+    <div class="card-picker" id="card-picker"></div>
+    <div id="card-grid" class="card-grid"></div>
+    <p id="card-result" class="card-result"></p>
+    <div class="row">
+      <button id="btn-line-won" class="btn hidden">✅ Línia cantada! Ara juguem a BINGO</button>
+      <form method="dialog"><button class="btn">Tancar</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-finish">
+    <h2>Segur que vols finalitzar la partida?</h2>
+    <div class="row">
+      <button id="btn-finish-yes" class="btn btn-danger">Sí, finalitzar</button>
+      <form method="dialog"><button class="btn">No, continuar</button></form>
+    </div>
+  </dialog>
+
+  <div id="confetti" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <audio id="audio" preload="auto"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
