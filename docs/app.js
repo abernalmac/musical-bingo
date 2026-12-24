@@ -2,6 +2,7 @@
   'use strict';
 
   const PLAY_MS = 16000;
+  const CARD_COLS = 5;
   const SUSPENSE_MS = 3000;
   const REVEAL_MS = 7000;
   const LOAD_TIMEOUT_MS = 10000;
@@ -414,27 +415,29 @@
       d.querySelector('small').textContent = s.artist;
       grid.appendChild(d);
     });
-    const rows = [0, 1, 2, 3].filter((r) => card.songs.slice(r * 4, r * 4 + 4).every((id) => played.has(id)));
+    const total = card.songs.length;
+    const rows = [...Array(total / CARD_COLS).keys()]
+      .filter((r) => card.songs.slice(r * CARD_COLS, (r + 1) * CARD_COLS).every((id) => played.has(id)));
     rows.forEach((r) => {
-      for (let k = 0; k < 4; k++) grid.children[r * 4 + k].classList.add('line');
+      for (let k = 0; k < CARD_COLS; k++) grid.children[r * CARD_COLS + k].classList.add('line');
     });
     const hits = card.songs.filter((id) => played.has(id)).length;
     const res = $('card-result');
     const lineBtn = $('btn-line-won');
     lineBtn.classList.add('hidden');
-    if (hits === 16) {
+    if (hits === total) {
       res.textContent = `BINGO! El cartró ${card.card} és complet.`;
       res.className = 'card-result win';
       confetti(200);
     } else if (rows.length) {
-      res.textContent = `LÍNIA correcta · fila ${rows.map((r) => r + 1).join(', ')} · ${hits}/16 cançons`;
+      res.textContent = `LÍNIA correcta · fila ${rows.map((r) => r + 1).join(', ')} · ${hits}/${total} cançons`;
       res.className = 'card-result ok';
       if (state.prize === 'line') {
         lineBtn.classList.remove('hidden');
         confetti(80);
       }
     } else {
-      res.textContent = `Encara no · ${hits}/16 cançons han sonat`;
+      res.textContent = `Encara no · ${hits}/${total} cançons han sonat`;
       res.className = 'card-result no';
     }
   }

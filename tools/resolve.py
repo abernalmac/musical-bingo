@@ -11,13 +11,16 @@ def search(artist, title):
     return []
 out=[]
 for lang, lst in (('en',EN),('es',ES),('ca',CA)):
-    for artist,title in lst:
+    for cand in lst:
+        artist, title = cand[:2]
+        prefer = cand[2].lower() if len(cand) > 2 else None
         res=[r for r in search(artist,title) if r.get('previewUrl')]
         na, nt = norm(artist), norm(title)
-        BAD=('remix','babies','karaoke','live','directo','instrumental','cover','tribute','acoustic','acustic','versio','version','guitars','spanglish','with ','feat.')
+        BAD=('remix','babies','karaoke','live','directo','instrumental','cover','tribute','acoustic','acustic','versio','version','guitars','spanglish','with ','feat.','directe','en vivo','en directo','remaster 20')
         def score(r):
             t=r['trackName'].lower(); a=r['artistName'].lower()
-            return sum(b in t for b in BAD)*10 + sum(b in a for b in ('babies','karaoke','tribute','mestiza'))*50 + len(t)/100
+            pref = 0 if not prefer or prefer in (t + ' ' + r.get('collectionName','').lower()) else 100
+            return pref + sum(b in t for b in BAD)*10 + sum(b in a for b in ('babies','karaoke','tribute','mestiza'))*50 + len(t)/100
         ok=[r for r in res if na[:6] in norm(r['artistName']) and nt[:10] in norm(r['trackName'])]
         best=min(ok,key=score) if ok else None
         if best:

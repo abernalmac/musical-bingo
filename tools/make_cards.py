@@ -1,8 +1,9 @@
 """Generate bingo cards (markdown + JSON) from docs/songs.json.
 
-Each card is a 4x4 grid of 16 distinct songs with a balanced language mix
-(6/5/5, rotating which language gets 6). Songs are spread evenly across cards
-and no two cards share more than MAX_OVERLAP songs, so cards feel different.
+Each card is a 3x5 grid (classic 90-ball ticket shape) of 15 distinct songs with
+a balanced language mix (5 EN / 5 ES / 5 CA). Songs are spread evenly across
+cards and no two cards share more than MAX_OVERLAP songs, so cards feel different.
+A LÍNIA is one full row of 5; BINGO is the whole card.
 """
 import json
 import pathlib
@@ -10,11 +11,11 @@ import random
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 N_CARDS = 10
-SIZE = 4
-MAX_OVERLAP = 7
-SEED = 20261224
+ROWS, COLS = 3, 5
+PER_LANG = ROWS * COLS // 3
+MAX_OVERLAP = 4
+SEED = 20261225
 LANGS = ["en", "es", "ca"]
-LANG_LABEL = {"en": "EN", "es": "ES", "ca": "CA"}
 
 songs = json.load(open(ROOT / "docs" / "songs.json", encoding="utf-8"))
 by_id = {s["id"]: s for s in songs}
@@ -24,9 +25,8 @@ def make_cards(rng):
     usage = {s["id"]: 0 for s in songs}
     cards = []
     for c in range(N_CARDS):
-        quota = {l: 5 for l in LANGS}
-        quota[LANGS[c % 3]] = 6
-        for _ in range(500):
+        quota = {l: PER_LANG for l in LANGS}
+        for _ in range(2000):
             picked = []
             for lang in LANGS:
                 pool = [s["id"] for s in songs if s["lang"] == lang]
@@ -47,32 +47,13 @@ def make_cards(rng):
 
 
 def cell(song):
-    return f"**{song['title']}**", f"*{song['artist']}*"
-
-
-def grid_table(ids):
-    width = 22
-    sep = "+" + "+".join(["-" * (width + 2)] * SIZE) + "+"
-    lines = [sep]
-    for r in range(SIZE):
-        row = [by_id[i] for i in ids[r * SIZE:(r + 1) * SIZE]]
-        for part in range(2):
-            texts = [cell(s)[part] for s in row]
-            # wrap long text over several lines so the grid table stays valid
-            wrapped = [wrap(t, width) for t in texts]
-            height = max(len(w) for w in wrapped)
-            for k in range(height):
-                lines.append("| " + " | ".join((w[k] if k < len(w) else "").ljust(width) for w in wrapped) + " |")
-            if part == 0:
-                lines.append("| " + " | ".join(" " * width for _ in row) + " |")
-        lines.append(sep)
-    return "\n".join(lines)
+    return f"**{song['title']}**", song["artist"]
 
 
 def wrap(text, width):
-    # keep markdown emphasis markers balanced on every line
-    mark = "**" if text.startswith("**") else "*"
-    inner = text[len(mark):-len(mark)]
+    # keep markdown emphasis markers balanced on every wrapped line
+    mark = "**" if text.startswith("**") else ""
+    inner = text[len(mark):len(text) - len(mark)] if mark else text
     out, line = [], ""
     for word in inner.split():
         candidate = f"{line} {word}".strip()
@@ -85,47 +66,74 @@ def wrap(text, width):
     return out
 
 
+def grid_table(ids):
+    width = 20
+    sep = "+" + "+".join(["-" * (width + 2)] * COLS) + "+"
+    lines = [sep]
+    for r in range(ROWS):
+        row = [by_id[i] for i in ids[r * COLS:(r + 1) * COLS]]
+        for part in range(2):
+            wrapped = [wrap(cell(s)[part], width) for s in row]
+            height = max(len(w) for w in wrapped)
+            for k in range(height):
+                lines.append("| " + " | ".join((w[k] if k < len(w) else "").ljust(width) for w in wrapped) + " |")
+            if part == 0:
+                lines.append("| " + " | ".join(" " * width for _ in row) + " |")
+        lines.append(sep)
+    return "\n".join(lines)
+
+
+# Typst styling shared by every page; mirrors the website (Inter, pink-orange
+# gradient accent, app-icon logo, soft rounded cells).
+TYPST_STYLE = r"""
+#let grad = gradient.linear(rgb("#ff7a45"), rgb("#fa2d55"), angle: 35deg)
+#let ink = rgb("#0b0b0e")
+#let muted = rgb("#86818c")
+#let logo = box(width: 30pt, height: 30pt, radius: 8pt, fill: grad,
+  align(center + horizon, stack(dir: ltr, spacing: 2.6pt,
+    ..(7pt, 13pt, 18pt, 11pt, 6pt).map(h => align(horizon, rect(width: 2.8pt, height: h, radius: 1.4pt, fill: white))))))
+// replace pandoc's default document wrapper: we only want our own page setup
+#let conf(..args) = {
+  set page(paper: "a4", flipped: true, margin: (x: 1.5cm, top: 1.3cm, bottom: 1.4cm),
+    footer: align(center, text(size: 8.5pt, fill: muted, tracking: 0.04em)[abernalmac.github.io/musical-bingo]))
+  set text(font: "Inter", fill: ink, lang: "ca", hyphenate: false)
+  set par(justify: false)
+  args.pos().last()
+}
+#show heading.where(level: 1): it => block(below: 18pt, grid(columns: (1fr, auto), align: horizon,
+  grid(columns: 2, column-gutter: 11pt, align: horizon, logo,
+    text(size: 22pt, weight: 800, tracking: -0.03em)[Bingo Musical]),
+  box(fill: grad, radius: 99pt, inset: (x: 16pt, y: 8pt),
+    text(size: 13pt, weight: 700, fill: white, tracking: 0.02em, it.body))))
+#show figure: set block(above: 0pt, below: 0pt)
+#set table(stroke: none, inset: 0pt, rows: 4.85cm, column-gutter: 8pt, row-gutter: 8pt)
+#show table.cell: it => box(width: 100%, height: 100%, radius: 12pt, inset: 12pt,
+  fill: rgb("#f7f4f6"), stroke: 0.8pt + rgb("#ebe4e8"),
+  align(center + horizon, {
+    set text(size: 10pt, weight: 500, fill: muted)
+    set par(leading: 0.5em)
+    show strong: set text(size: 13.5pt, weight: 700, fill: ink, tracking: -0.01em)
+    it.body
+  }))
+"""
+
+
 def to_markdown(cards):
     parts = [
         "---",
         "lang: ca",
-        "papersize: a4",
-        "margin:",
-        "  x: 1.5cm",
-        "  y: 1.5cm",
-        "fontsize: 11pt",
-        "mainfont: DejaVu Sans",
+        "mainfont: Inter",
         "header-includes: |",
         "  ```{=typst}",
-        "  #set table(columns: (1fr,) * 4, rows: 5cm, inset: 8pt,",
-        "    stroke: 2pt + rgb(\"#6a1b9a\"),",
-        "    fill: (x, y) => if calc.even(x + y) { rgb(\"#f3e5f5\") } else { white })",
-        "  #show table.cell: set align(center + horizon)",
-        "  #show table.cell: set par(justify: false)",
-        "  #show table.cell: set text(size: 13pt)",
-        "  #set page(numbering: none, footer: none)",
-        "  #show heading.where(level: 1): set align(center)",
-        "  #show heading.where(level: 1): set text(size: 26pt, fill: rgb(\"#6a1b9a\"))",
+        *("  " + l for l in TYPST_STYLE.strip().splitlines()),
         "  ```",
         "---",
         "",
     ]
     for n, ids in enumerate(cards, 1):
-        mix = ", ".join(f"{sum(by_id[i]['lang'] == l for i in ids)} {LANG_LABEL[l]}" for l in LANGS)
         if n > 1:
             parts += ["```{=typst}", "#pagebreak()", "```", ""]
-        parts += [
-            f"# Bingo Musical · Cartró {n}",
-            "",
-            f"Jugador/a: ______________________________ \u2003 Cartró nº **{n}** \u2003 ({mix})",
-            "",
-            grid_table(ids),
-            "",
-            "**Com es juga:** sona un fragment de 16 s; si la cançó és al teu cartró, ratlla-la. "
-            "Primer premi: **LÍNIA** (una fila horitzontal completa). "
-            "Premi gros: **BINGO** (tot el cartró). Crida-ho en veu alta abans que soni la següent cançó!",
-            "",
-        ]
+        parts += [f"# Cartró {n}", "", grid_table(ids), ""]
     return "\n".join(parts)
 
 
@@ -133,7 +141,7 @@ def main():
     rng = random.Random(SEED)
     cards, usage = make_cards(rng)
     assert len({tuple(sorted(c)) for c in cards}) == N_CARDS
-    assert all(len(set(c)) == SIZE * SIZE for c in cards)
+    assert all(len(set(c)) == ROWS * COLS for c in cards)
     json.dump([{"card": n, "songs": ids} for n, ids in enumerate(cards, 1)],
               open(ROOT / "docs" / "cards.json", "w", encoding="utf-8"), indent=1)
     (ROOT / "cards").mkdir(exist_ok=True)

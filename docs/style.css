@@ -312,7 +312,7 @@ dialog h2 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -.0
 }
 .btn-num:hover { background: var(--surface-2); }
 .btn-num.sel { background: #fff; color: #0b0b0e; box-shadow: none; }
-.card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.card-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
 .card-grid .cell {
   background: var(--surface); border-radius: 12px; padding: 12px 8px; min-height: 84px;
   display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: center;
