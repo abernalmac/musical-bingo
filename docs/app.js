@@ -5,6 +5,8 @@
   const CARD_COLS = 5;
   const SUSPENSE_MS = 3000;
   const REVEAL_MS = 7000;
+  const REVEAL_FADE_IN_MS = 400;
+  const REVEAL_FADE_OUT_MS = 1000;
   const LOAD_TIMEOUT_MS = 10000;
   const STORAGE_KEY = 'bingo-musical-state-v1';
   const LANG = {
@@ -269,12 +271,18 @@
     art.parentElement.style.setProperty('--art', song.art ? `url("${song.art}")` : 'none');
     showPhase('reveal');
     setBackdrop(song.art);
+    // Resume the song from where it stopped, fading in briefly and out at the end.
+    audio.volume = 0;
+    if (!paused) audio.play().catch(() => {});
     const bar = $('next-bar');
     const left = $('next-time');
     startTimer(REVEAL_MS, (rem) => {
       bar.style.width = `${100 - (rem / REVEAL_MS) * 100}%`;
       left.textContent = fmt(rem);
+      audio.volume = Math.max(0, Math.min(1, (REVEAL_MS - rem) / REVEAL_FADE_IN_MS, rem / REVEAL_FADE_OUT_MS));
     }, () => {
+      audio.pause();
+      audio.volume = 1;
       if (token !== roundToken) return;
       nextRound();
     });
@@ -309,7 +317,7 @@
     } else {
       if (timer) {
         timer.end = performance.now() + timer.remaining;
-        if (phase === 'playing') audio.play().catch(() => {});
+        if (phase === 'playing' || phase === 'reveal') audio.play().catch(() => {});
       } else if (needsRestart) {
         needsRestart = false;
         nextRound();

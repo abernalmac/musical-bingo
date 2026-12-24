@@ -10,7 +10,7 @@ A musical bingo for parties, with songs in English, Spanish and Catalan.
 
 1. Print the [cards PDF](cards/bingo-cards.pdf) and give one card to each player (10 cards for about 8 players).
 2. Open the web app on a laptop connected to a speaker and press **Començar**.
-3. Each round, a random song plays for **16 seconds** with an animated equalizer. Then there are **3 seconds** of suspense, and the title and artist appear. After 7 seconds the next song starts automatically. A song never plays twice in a game.
+3. Each round, a random song plays for **16 seconds** with an animated equalizer. Then there are **3 seconds** of suspense, and the title and artist appear while the song resumes from where it stopped. After 7 seconds the song fades out over 1 second and the next one starts automatically. A song never plays twice in a game.
 4. If a song is on your card, cross it out.
 5. Each card has **15 songs in 3 rows of 5**, like a classic 90-ball bingo ticket. **LÍNIA** (first prize): one complete row of 5. **BINGO** (main prize): all 15 songs.
 6. When someone shouts, press **🔍 Comprovar cartró** to pause the game and check their card number. The app highlights played songs and complete rows. After a valid line, press *Línia cantada!* and the game moves on to BINGO.
