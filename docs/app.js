@@ -70,7 +70,7 @@
 
   function confetti(n = 80) {
     const box = $('confetti');
-    const colors = ['#1ed760', '#ffffff', '#1db954', '#b3b3b3', '#7c5cff'];
+    const colors = ['#fa2d55', '#ff7a45', '#ffffff', '#b07cff', '#ffc24a'];
     for (let i = 0; i < n; i++) {
       const c = document.createElement('i');
       c.style.left = `${Math.random() * 100}vw`;
@@ -265,6 +265,7 @@
     const art = $('reveal-art');
     art.src = song.art || '';
     art.style.visibility = song.art ? 'visible' : 'hidden';
+    art.parentElement.style.setProperty('--art', song.art ? `url("${song.art}")` : 'none');
     showPhase('reveal');
     setBackdrop(song.art);
     const bar = $('next-bar');
