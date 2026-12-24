@@ -363,3 +363,4 @@ dialog h2 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -.0
   .card-grid .cell small { display: none; }
   dialog { padding: 18px; }
 }
+#phase-playing .meta { justify-content: flex-end; }

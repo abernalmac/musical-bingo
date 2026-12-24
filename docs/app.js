@@ -373,7 +373,7 @@
       if (i === 0 && hideCurrent) {
         const li = document.createElement('li');
         li.dataset.n = total;
-        li.innerHTML = '<div class="thumb"><svg class="ico"><use href="#i-note"/></svg></div><div class="t"><b>Cançó misteriosa</b><span>Sonant ara</span></div><span></span>';
+        li.innerHTML = '<div class="thumb"><svg class="ico"><use href="#i-note"/></svg></div><div class="t"><b>Sonant ara</b><span>Es revelarà en acabar</span></div><span></span>';
         list.appendChild(li);
       } else {
         list.appendChild(songLi(byId.get(id), total - i));
