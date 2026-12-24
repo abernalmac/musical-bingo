@@ -21,7 +21,6 @@ DISPLAY = {
     ("es", "Me Gustas Tu"): ("Me Gustas Tú", "Manu Chao"),
     ("ca", "La Gent Que Estimo"): ("La gent que estimo", "Oques Grasses & Rita Payés"),
     ("ca", "Qui n'ha Begut"): ("Qui n'ha begut", "Mishima"),
-    ("ca", "Quan somrius"): ("Quan somrius", "Doctor Prats, Buhos & Els Catarres"),
     ("ca", "Vaig aprendre"): ("Vaig aprendre", "Manu Guix"),
     ("es", "Chica de Ayer"): ("La Chica de Ayer", "Nacha Pop"),
     ("es", "Mediterráneo"): ("Mediterráneo", "Joan Manuel Serrat"),

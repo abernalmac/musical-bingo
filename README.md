@@ -114,7 +114,7 @@ To change the songs, edit `tools/candidates.py` and the `EXCLUDE`/`DISPLAY` list
 |---|---|---|
 | 1 | Alegria | Antònia Font |
 | 2 | En s'estiu | Antònia Font |
-| 3 | Quan somrius | Doctor Prats, Buhos & Els Catarres |
+| 3 | Quan somrius | Col·lectiva (Altres Cançons de Nadal, 2000) |
 | 4 | Ja no ens passa | Els Amics de les Arts |
 | 5 | Jenifer | Els Catarres |
 | 6 | Bon dia | Els Pets |

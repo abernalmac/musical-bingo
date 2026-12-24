@@ -32,7 +32,7 @@ CA = [
 ("Els Pets","Bon dia"),("Lax'n'Busto","Llença't"),("Antònia Font","Alegria"),("Els Catarres","Jenifer"),("Sau","Boig per Tu"),
 ("Lluís Llach","L'Estaca"),("Obrint Pas","La Flama"),("Joan Manuel Serrat","Paraules d'Amor"),
 ("Els Amics de les Arts","Ja no ens passa"),("Gossos","Corren"),("Mishima","Qui n'ha Begut"),
-("Antònia Font","En s'estiu"),("Doctor Prats","Quan somrius","Marató"),("Lluís Llach","País petit","Verges 50"),
+("Antònia Font","En s'estiu"),("Col·lectiva","Quan somrius","altres cançons de nadal"),("Lluís Llach","País petit","Verges 50"),
 ("Port-Bo","El meu avi"),("Manu Guix","Vaig aprendre"),
 ("Sopa de Cabra","Camins"),("Sau","Envia'm un àngel"),("Raimon","Al vent"),("Manel","Al Mar!"),("La Trinca","Festa Major"),
 ("Mishima","Ningú"),

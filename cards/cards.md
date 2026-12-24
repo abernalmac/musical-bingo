@@ -65,8 +65,8 @@ header-includes: |
 | **Uptown Funk**      | **Every Breath You** | **Quan somrius**     | **Stayin' Alive**    | **S'ha acabat**      |
 |                      | **Take**             |                      |                      |                      |
 |                      |                      |                      |                      |                      |
-| Mark Ronson ft.      | The Police           | Doctor Prats, Buhos  | Bee Gees             | Els Pets             |
-| Bruno Mars           |                      | & Els Catarres       |                      |                      |
+| Mark Ronson ft.      | The Police           | Col·lectiva          | Bee Gees             | Els Pets             |
+| Bruno Mars           |                      |                      |                      |                      |
 +----------------------+----------------------+----------------------+----------------------+----------------------+
 | **Sin Ti No Soy**    | **Take On Me**       | **La Flaca**         | **Corren**           | **Devuélveme a Mi**  |
 | **Nada**             |                      |                      |                      | **Chica**            |
@@ -180,8 +180,7 @@ header-includes: |
 +----------------------+----------------------+----------------------+----------------------+----------------------+
 | **Quan somrius**     | **Zapatillas**       | **La Chica de Ayer** | **Sultans of Swing** | **Blinding Lights**  |
 |                      |                      |                      |                      |                      |
-| Doctor Prats, Buhos  | El Canto del Loco    | Nacha Pop            | Dire Straits         | The Weeknd           |
-| & Els Catarres       |                      |                      |                      |                      |
+| Col·lectiva          | El Canto del Loco    | Nacha Pop            | Dire Straits         | The Weeknd           |
 +----------------------+----------------------+----------------------+----------------------+----------------------+
 | **Pero a Tu Lado**   | **Like a Prayer**    | **Never Gonna Give** | **Músic de Carrer**  | **Don't Stop Me**    |
 |                      |                      | **You Up**           |                      | **Now**              |
