@@ -437,6 +437,7 @@
     $('btn-resume-game').classList.toggle('hidden', !loadSaved());
 
     $('btn-start').onclick = newGame;
+    $('btn-start').disabled = false;
     $('btn-resume-game').onclick = () => {
       state = loadSaved();
       if (!state.prize) state.prize = 'line';

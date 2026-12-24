@@ -169,3 +169,4 @@ dialog h2 { margin-top: 0; }
   .orbit { width: 200px; height: 200px; margin-top: -180px; }
   .card-grid .cell { font-size: .75rem; }
 }
+.btn:disabled { opacity: .5; cursor: wait; animation: none; }
