@@ -3,116 +3,168 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
   <title>Bingo Musical</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='12' fill='%231ed760'/><path d='M7 15V9M10 17V7M13 14v-4M16 16V8' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-notes" aria-hidden="true"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8M19 15v6m0 0-2.5-2.5M19 21l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <div id="bg-art" class="bg-art" aria-hidden="true"></div>
 
   <!-- HOME -->
   <section id="home" class="screen active">
-    <h1 class="logo">🎶 Bingo Musical 🎶</h1>
-    <p class="subtitle">English · Español · Català — <span id="song-count">60</span> cançons</p>
-    <button id="btn-start" class="btn btn-big" disabled>▶ Començar</button>
-    <button id="btn-resume-game" class="btn btn-ghost hidden">↻ Continuar la partida anterior</button>
-    <div class="rules">
-      <h2>Com es juga</h2>
-      <ol>
-        <li>Cada jugador/a té un cartró de 4×4 cançons.</li>
-        <li>Sona un fragment de <b>16 segons</b> d'una cançó a l'atzar. Si és al teu cartró, ratlla-la!</li>
-        <li>Després es revela el títol i l'artista.</li>
-        <li>Primer premi: <b>LÍNIA</b> (una fila horitzontal completa).</li>
-        <li>Premi gros: <b>BINGO</b> (tot el cartró).</li>
-        <li>Crida-ho abans que soni la cançó següent. El/la presentador/a ho comprova amb el botó <b>Comprovar cartró</b>.</li>
-      </ol>
-      <p><a href="bingo-cards.pdf" target="_blank" rel="noopener">📄 Descarregar els cartrons (PDF)</a></p>
+    <div class="hero">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <h1 class="logo">Bingo Musical</h1>
+      <button id="btn-start" class="btn btn-primary btn-xl" disabled>
+        <svg class="ico"><use href="#i-play"/></svg> Començar
+      </button>
+      <button id="btn-resume-game" class="btn btn-outline hidden">Continuar la partida anterior</button>
     </div>
   </section>
 
   <!-- GAME -->
   <section id="game" class="screen">
     <header class="topbar">
-      <span class="counter">Cançó <b id="round-num">0</b> / <span id="round-total">60</span></span>
-      <span id="prize-badge" class="badge">Juguem a: LÍNIA</span>
+      <div class="brand-small"><div class="brand-mark sm" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>Bingo Musical</div>
+      <div class="top-right">
+        <span class="counter">Cançó <b id="round-num">0</b> de <span id="round-total">60</span></span>
+        <span id="prize-badge" class="pill">LÍNIA</span>
+      </div>
     </header>
 
-    <div class="stage">
+    <main class="player">
       <!-- playing -->
       <div id="phase-playing" class="phase">
-        <div class="vinyl"><div class="label">🎵</div></div>
-        <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <div class="countdown"><span id="countdown">16</span><small>s</small></div>
-        <div class="progress"><div id="progress-bar"></div></div>
+        <div class="cover cover-mystery">
+          <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="meta">
+          <span class="eyebrow">Sonant ara</span>
+          <h2 class="track">Cançó misteriosa</h2>
+          <p class="artist">Endevina-la!</p>
+        </div>
+        <div class="scrub">
+          <span id="time-cur" class="time">0:00</span>
+          <div class="bar"><div id="progress-bar"></div></div>
+          <span class="time">0:16</span>
+        </div>
+        <span id="countdown" class="sr-only">16</span>
       </div>
 
       <!-- suspense -->
       <div id="phase-suspense" class="phase">
-        <div class="question">?</div>
-        <div class="orbit"><span>🎸</span><span>🎤</span><span>🥁</span><span>🎹</span><span>🎺</span><span>🎷</span></div>
-        <p class="drumroll">Quina cançó era…?</p>
+        <div class="cover cover-suspense">
+          <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <span class="qmark">?</span>
+        </div>
+        <div class="meta">
+          <span class="eyebrow">Revelant</span>
+          <div class="skeleton w70"></div>
+          <div class="skeleton w40"></div>
+        </div>
+        <div class="scrub"><span class="time"></span><div class="bar"><div class="full"></div></div><span class="time"></span></div>
       </div>
 
       <!-- reveal -->
       <div id="phase-reveal" class="phase">
-        <img id="reveal-art" class="art" alt="">
-        <div class="reveal-text">
+        <div class="cover"><img id="reveal-art" alt=""></div>
+        <div class="meta">
           <span id="reveal-lang" class="lang"></span>
-          <h2 id="reveal-title"></h2>
-          <p id="reveal-artist"></p>
+          <h2 id="reveal-title" class="track"></h2>
+          <p id="reveal-artist" class="artist"></p>
         </div>
-        <div class="progress small"><div id="next-bar"></div></div>
-        <p class="hint">Següent cançó en un moment…</p>
+        <div class="scrub">
+          <span class="time muted">Següent</span>
+          <div class="bar thin"><div id="next-bar"></div></div>
+          <span id="next-time" class="time muted">0:07</span>
+        </div>
       </div>
 
       <!-- loading -->
       <div id="phase-loading" class="phase">
-        <div class="spinner"></div>
-        <p>Carregant cançó…</p>
+        <div class="cover cover-loading"><div class="spinner"></div></div>
+        <div class="meta">
+          <span class="eyebrow">Carregant</span>
+          <div class="skeleton w70"></div>
+          <div class="skeleton w40"></div>
+        </div>
       </div>
 
-      <div id="pause-overlay" class="hidden">⏸ EN PAUSA</div>
-    </div>
+      <div id="pause-overlay" class="hidden"><span>En pausa</span></div>
+    </main>
 
     <footer class="controls">
-      <button id="btn-pause" class="btn">⏸ Pausa</button>
-      <button id="btn-check" class="btn">🔍 Comprovar cartró</button>
-      <button id="btn-history" class="btn">📜 Cançons sonades</button>
-      <button id="btn-finish" class="btn btn-danger">⏹ Finalitzar</button>
+      <button id="btn-history" class="btn-icon" title="Cançons sonades" aria-label="Cançons sonades">
+        <svg class="ico"><use href="#i-list"/></svg><span>Historial</span>
+      </button>
+      <button id="btn-check" class="btn-icon" title="Comprovar cartró" aria-label="Comprovar cartró">
+        <svg class="ico"><use href="#i-grid"/></svg><span>Comprovar</span>
+      </button>
+      <button id="btn-pause" class="btn-play" title="Pausa (espai)" aria-label="Pausa">
+        <svg class="ico ico-pause"><use href="#i-pause"/></svg>
+        <svg class="ico ico-play"><use href="#i-play"/></svg>
+      </button>
+      <button id="btn-finish" class="btn-icon" title="Finalitzar" aria-label="Finalitzar">
+        <svg class="ico"><use href="#i-stop"/></svg><span>Finalitzar</span>
+      </button>
     </footer>
   </section>
 
   <!-- END -->
   <section id="end" class="screen">
-    <h1 class="logo">🏆 Fi de la partida!</h1>
-    <p class="subtitle">Han sonat <b id="end-count">0</b> cançons.</p>
-    <ol id="end-list" class="song-list"></ol>
-    <button id="btn-home" class="btn btn-big">🏠 Nova partida</button>
+    <div class="end-wrap">
+      <span class="eyebrow">Fi de la partida</span>
+      <h1 class="end-title">Gràcies per jugar!</h1>
+      <p class="muted"><b id="end-count">0</b> cançons han sonat</p>
+      <ol id="end-list" class="tracklist"></ol>
+      <button id="btn-home" class="btn btn-primary">Nova partida</button>
+    </div>
   </section>
 
   <!-- MODALS -->
   <dialog id="dlg-history">
-    <h2>Cançons sonades</h2>
-    <ol id="history-list" class="song-list"></ol>
-    <form method="dialog"><button class="btn">Tancar</button></form>
+    <div class="dlg-head">
+      <h2>Cançons sonades</h2>
+      <form method="dialog"><button class="btn-close" aria-label="Tancar"><svg class="ico"><use href="#i-close"/></svg></button></form>
+    </div>
+    <ol id="history-list" class="tracklist"></ol>
   </dialog>
 
   <dialog id="dlg-check">
-    <h2>Comprovar cartró</h2>
+    <div class="dlg-head">
+      <h2>Comprovar cartró</h2>
+      <form method="dialog"><button class="btn-close" aria-label="Tancar"><svg class="ico"><use href="#i-close"/></svg></button></form>
+    </div>
     <div class="card-picker" id="card-picker"></div>
     <div id="card-grid" class="card-grid"></div>
     <p id="card-result" class="card-result"></p>
     <div class="row">
-      <button id="btn-line-won" class="btn hidden">✅ Línia cantada! Ara juguem a BINGO</button>
-      <form method="dialog"><button class="btn">Tancar</button></form>
+      <button id="btn-line-won" class="btn btn-primary hidden">Línia cantada · Ara juguem a BINGO</button>
     </div>
   </dialog>
 
-  <dialog id="dlg-finish">
-    <h2>Segur que vols finalitzar la partida?</h2>
+  <dialog id="dlg-finish" class="dlg-small">
+    <h2>Finalitzar la partida?</h2>
+    <p class="muted">Es mostrarà la llista de totes les cançons que han sonat.</p>
     <div class="row">
-      <button id="btn-finish-yes" class="btn btn-danger">Sí, finalitzar</button>
-      <form method="dialog"><button class="btn">No, continuar</button></form>
+      <form method="dialog"><button class="btn btn-outline">Continuar jugant</button></form>
+      <button id="btn-finish-yes" class="btn btn-primary">Finalitzar</button>
     </div>
   </dialog>
 

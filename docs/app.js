@@ -70,7 +70,7 @@
 
   function confetti(n = 80) {
     const box = $('confetti');
-    const colors = ['#ff4d9d', '#ffd23f', '#3bceac', '#7b2ff7', '#00b4ff', '#ff7b00'];
+    const colors = ['#1ed760', '#ffffff', '#1db954', '#b3b3b3', '#7c5cff'];
     for (let i = 0; i < n; i++) {
       const c = document.createElement('i');
       c.style.left = `${Math.random() * 100}vw`;
@@ -175,7 +175,7 @@
     showScreen('game');
     paused = false;
     $('pause-overlay').classList.add('hidden');
-    $('btn-pause').textContent = '⏸ Pausa';
+    setPauseButton(false);
     updateTopbar();
     requestWakeLock();
     nextRound();
@@ -185,7 +185,7 @@
     $('round-num').textContent = state.played.length;
     $('round-total').textContent = songs.length - state.skipped.length;
     const badge = $('prize-badge');
-    badge.textContent = state.prize === 'line' ? 'Juguem a: LÍNIA' : 'Juguem a: BINGO!';
+    badge.textContent = state.prize === 'line' ? 'Línia' : 'Bingo';
     badge.classList.toggle('bingo', state.prize === 'bingo');
   }
 
@@ -195,6 +195,7 @@
     if (!state.queue.length) return finishGame();
 
     const song = byId.get(state.queue[state.queue.length - 1]);
+    setBackdrop(null);
     showPhase('loading');
 
     let ok;
@@ -203,7 +204,7 @@
     } catch (e) {
       // Browser blocked autoplay: ask the host to press play.
       showPhase('loading');
-      toast('El navegador ha bloquejat l\'àudio. Prem ▶ Continuar.');
+      toast('El navegador ha bloquejat l\'àudio. Prem el botó de reproduir.');
       needsRestart = true;
       setPaused(true);
       return;
@@ -215,7 +216,7 @@
       state.skipped.push(song.id);
       save();
       updateTopbar();
-      toast(`⚠️ No s'ha pogut reproduir una cançó; la saltem (no compta).`);
+      toast(`No s'ha pogut reproduir una cançó; la saltem (no compta).`);
       return nextRound();
     }
 
@@ -231,9 +232,11 @@
   function startPlaying(song, token) {
     showPhase('playing');
     const cd = $('countdown');
+    const cur = $('time-cur');
     const bar = $('progress-bar');
     startTimer(PLAY_MS, (rem) => {
       cd.textContent = Math.ceil(rem / 1000);
+      cur.textContent = fmt(PLAY_MS - rem);
       bar.style.width = `${100 - (rem / PLAY_MS) * 100}%`;
       if (rem < 800) audio.volume = Math.max(0, rem / 800);
     }, () => {
@@ -263,21 +266,41 @@
     art.src = song.art || '';
     art.style.visibility = song.art ? 'visible' : 'hidden';
     showPhase('reveal');
-    confetti(40);
+    setBackdrop(song.art);
     const bar = $('next-bar');
+    const left = $('next-time');
     startTimer(REVEAL_MS, (rem) => {
       bar.style.width = `${100 - (rem / REVEAL_MS) * 100}%`;
+      left.textContent = fmt(rem);
     }, () => {
       if (token !== roundToken) return;
       nextRound();
     });
   }
 
+  function setPauseButton(p) {
+    const b = $('btn-pause');
+    b.classList.toggle('is-paused', p);
+    b.setAttribute('aria-label', p ? 'Continuar' : 'Pausa');
+    b.title = p ? 'Continuar (espai)' : 'Pausa (espai)';
+  }
+
+  function fmt(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function setBackdrop(url) {
+    const bg = $('bg-art');
+    if (url) bg.style.backgroundImage = `url("${url}")`;
+    bg.classList.toggle('on', !!url);
+  }
+
   function setPaused(p) {
     if (p === paused) return;
     paused = p;
     $('pause-overlay').classList.toggle('hidden', !p);
-    $('btn-pause').textContent = p ? '▶ Continuar' : '⏸ Pausa';
+    setPauseButton(p);
     if (p) {
       if (timer) timer.remaining = Math.max(0, timer.end - performance.now());
       audio.pause();
@@ -302,20 +325,23 @@
     $('pause-overlay').classList.add('hidden');
     phase = 'idle';
     releaseWakeLock();
+    setBackdrop(null);
     const list = $('end-list');
     list.innerHTML = '';
-    state.played.forEach((id) => list.appendChild(songLi(byId.get(id))));
+    state.played.forEach((id, i) => list.appendChild(songLi(byId.get(id), i + 1)));
     $('end-count').textContent = state.played.length;
     localStorage.removeItem(STORAGE_KEY);
     showScreen('end');
     confetti(150);
   }
 
-  function songLi(song) {
+  function songLi(song, n) {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="lang ${song.lang}">${song.lang.toUpperCase()}</span> <b></b> — <span class="artist"></span>`;
+    li.dataset.n = n;
+    li.innerHTML = `<img alt="" loading="lazy"><div class="t"><b></b><span></span></div><span class="lang ${song.lang}">${song.lang.toUpperCase()}</span>`;
+    li.querySelector('img').src = song.art;
     li.querySelector('b').textContent = song.title;
-    li.querySelector('.artist').textContent = song.artist;
+    li.querySelector('.t span').textContent = song.artist;
     return li;
   }
 
@@ -341,16 +367,18 @@
     list.innerHTML = '';
     // most recent first; hide the current song while it's still a mystery
     const hideCurrent = phase === 'playing' || phase === 'suspense';
+    const total = state.played.length;
     state.played.slice().reverse().forEach((id, i) => {
       if (i === 0 && hideCurrent) {
         const li = document.createElement('li');
-        li.innerHTML = '<i>🎵 (sonant ara — encara és secret)</i>';
+        li.dataset.n = total;
+        li.innerHTML = '<div class="thumb"><svg class="ico"><use href="#i-note"/></svg></div><div class="t"><b>Cançó misteriosa</b><span>Sonant ara</span></div><span></span>';
         list.appendChild(li);
       } else {
-        list.appendChild(songLi(byId.get(id)));
+        list.appendChild(songLi(byId.get(id), total - i));
       }
     });
-    list.setAttribute('reversed', '');
+    if (!total) list.innerHTML = '<li class="muted" data-n="">Encara no ha sonat cap cançó.</li>';
     openDialog($('dlg-history'));
   }
 
@@ -394,18 +422,18 @@
     const lineBtn = $('btn-line-won');
     lineBtn.classList.add('hidden');
     if (hits === 16) {
-      res.textContent = `🎉 BINGO! El cartró ${card.card} és complet!`;
+      res.textContent = `BINGO! El cartró ${card.card} és complet.`;
       res.className = 'card-result win';
       confetti(200);
     } else if (rows.length) {
-      res.textContent = `✅ LÍNIA correcta (fila ${rows.map((r) => r + 1).join(', ')}) — ${hits}/16 cançons.`;
+      res.textContent = `LÍNIA correcta · fila ${rows.map((r) => r + 1).join(', ')} · ${hits}/16 cançons`;
       res.className = 'card-result ok';
       if (state.prize === 'line') {
         lineBtn.classList.remove('hidden');
         confetti(80);
       }
     } else {
-      res.textContent = `❌ Encara no — ${hits}/16 cançons han sonat.`;
+      res.textContent = `Encara no · ${hits}/16 cançons han sonat`;
       res.className = 'card-result no';
     }
   }
@@ -433,7 +461,6 @@
       fetch('cards.json').then((r) => r.json()),
     ]);
     byId = new Map(songs.map((s) => [s.id, s]));
-    $('song-count').textContent = songs.length;
     $('btn-resume-game').classList.toggle('hidden', !loadSaved());
 
     $('btn-start').onclick = newGame;
@@ -458,7 +485,7 @@
       save();
       updateTopbar();
       $('btn-line-won').classList.add('hidden');
-      toast('Línia cantada! Ara juguem a BINGO 🎉');
+      toast('Línia cantada! Ara juguem a BINGO');
     };
     $('btn-home').onclick = () => {
       $('btn-resume-game').classList.add('hidden');
